@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MDM / CCS Interval Data (IMD) Mock Payload Generator</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --panel: #1e293b;
+      --border: #334155;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-hover: #0284c7;
+      --success: #22c55e;
+    }
+    * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body { margin: 0; background: var(--bg); color: var(--text); display: flex; flex-direction: column; min-height: 100vh; }
+    header { background: var(--panel); border-bottom: 1px solid var(--border); padding: 1rem 2rem; display: flex; justify-content: space-between; align-items: center; }
+    header h1 { margin: 0; font-size: 1.2rem; color: var(--accent); }
+    header span { font-size: 0.85rem; color: var(--muted); }
+    main { display: grid; grid-template-columns: 380px 1fr; gap: 1.5rem; padding: 1.5rem 2rem; flex: 1; }
+    @media (max-width: 900px) { main { grid-template-columns: 1fr; } }
+    .card { background: var(--panel); border: 1px solid var(--border); border-radius: 8px; padding: 1.25rem; display: flex; flex-direction: column; }
+    .card h2 { margin-top: 0; font-size: 1rem; border-bottom: 1px solid var(--border); padding-bottom: 0.6rem; margin-bottom: 1rem; }
+    .form-group { margin-bottom: 0.9rem; }
+    label { display: block; font-size: 0.8rem; color: var(--muted); margin-bottom: 0.3rem; font-weight: 600; }
+    input, select { width: 100%; padding: 0.55rem 0.7rem; border-radius: 6px; border: 1px solid var(--border); background: #0f172a; color: var(--text); font-size: 0.9rem; }
+    .row { display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; }
+    button { cursor: pointer; border: none; border-radius: 6px; padding: 0.65rem 1rem; font-weight: 600; font-size: 0.9rem; transition: background 0.15s; }
+    .btn-primary { background: var(--accent); color: #0f172a; width: 100%; margin-top: 0.5rem; }
+    .btn-primary:hover { background: var(--accent-hover); color: #fff; }
+    .toolbar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.75rem; gap: 0.5rem; flex-wrap: wrap; }
+    .btn-secondary { background: #334155; color: var(--text); padding: 0.45rem 0.85rem; font-size: 0.82rem; }
+    .btn-secondary:hover { background: #475569; }
+    pre { margin: 0; background: #090d16; border: 1px solid var(--border); border-radius: 6px; padding: 1rem; overflow: auto; flex: 1; font-family: "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace; font-size: 0.82rem; line-height: 1.45; color: #e2e8f0; max-height: 72vh; }
+    .badge { background: #0ea5e922; color: var(--accent); border: 1px solid #0ea5e955; padding: 0.2rem 0.55rem; border-radius: 4px; font-size: 0.78rem; }
+    .desc-box { font-size: 0.8rem; color: #cbd5e1; background: #0f172a; padding: 0.6rem; border-radius: 6px; border-left: 3px solid var(--accent); margin-bottom: 0.9rem; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>MDM / CCS Interval Data (IMD) Mock Payload Generator</h1>
+    <span>Oracle Utilities MDM / C2M VEE Test Data Engine</span>
+  </header>
+  <main>
+    <section class="card">
+      <h2>Payload Configuration</h2>
+      <div class="row">
+        <div class="form-group">
+          <label for="deviceId">Device Identifier</label>
+          <input id="deviceId" type="text" value="MTR-10004592" />
+        </div>
+        <div class="form-group">
+          <label for="mcId">Measuring Component ID</label>
+          <input id="mcId" type="text" value="MC-8849201" />
+        </div>
+      </div>
+
+      <div class="row">
+        <div class="form-group">
+          <label for="meterType">Meter Read Type</label>
+          <select id="meterType" onchange="toggleSpi()">
+            <option value="interval" selected>Interval (IMD)</option>
+            <option value="scalar">Scalar (Register)</option>
+          </select>
+        </div>
+        <div class="form-group" id="spiGroup">
+          <label for="spi">Interval Size (SPI)</label>
+          <select id="spi">
+            <option value="5">5 Minutes</option>
+            <option value="15" selected>15 Minutes</option>
+            <option value="30">30 Minutes</option>
+            <option value="60">60 Minutes</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="row">
+        <div class="form-group">
+          <label for="uom">Unit of Measure (UOM)</label>
+          <select id="uom">
+            <option value="KWH" selected>KWH (Kilowatt-Hour)</option>
+            <option value="KW">KW (Demand)</option>
+            <option value="KVARH">KVARH (Reactive)</option>
+            <option value="CCF">CCF (Gas Volume)</option>
+            <option value="THERM">THERM (Gas Thermal)</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="tou">Time of Use (TOU)</label>
+          <select id="tou">
+            <option value="" selected>None (Total / Blank)</option>
+            <option value="ONPK">ONPK (On-Peak)</option>
+            <option value="OFFPK">OFFPK (Off-Peak)</option>
+            <option value="SHLDR">SHLDR (Shoulder)</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="row">
+        <div class="form-group">
+          <label for="startDt">Start Date/Time</label>
+          <input id="startDt" type="datetime-local" value="2026-12-01T00:00" />
+        </div>
+        <div class="form-group">
+          <label for="endDt">End Date/Time</label>
+          <input id="endDt" type="datetime-local" value="2026-12-02T00:00" />
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label for="anomaly">VEE Edge Case / Anomaly Profile</label>
+        <select id="anomaly" onchange="updateDesc()">
+          <option value="clean">Clean Baseline Load Curve</option>
+          <option value="outage_4hr" selected>Simulate 4-Hour Outage (Missing + 401000)</option>
+          <option value="spike">High Consumption Spike (8.5x Peak)</option>
+          <option value="negative">Negative Reads / Reverse Energy Flow</option>
+          <option value="missing_intervals">Random Missing Intervals (~15% Gaps)</option>
+          <option value="stale_read">Stale / Stuck Meter (6-Hour Constant)</option>
+        </select>
+      </div>
+      <div class="desc-box" id="anomalyDesc"></div>
+
+      <div class="row">
+        <div class="form-group">
+          <label for="format">Output Format</label>
+          <select id="format">
+            <option value="xml" selected>MDM XML (D1-InitialLoadIMD)</option>
+            <option value="json">JSON Payload</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="seed">Random Seed</label>
+          <input id="seed" type="number" value="42" />
+        </div>
+      </div>
+
+      <button class="btn-primary" onclick="generatePayload()">Generate Payload</button>
+    </section>
+
+    <section class="card">
+      <div class="toolbar">
+        <div>
+          <strong style="margin-right: 0.5rem;">Generated Output</strong>
+          <span class="badge" id="metaBadge">Ready</span>
+        </div>
+        <div>
+          <button class="btn-secondary" onclick="copyPayload()">Copy to Clipboard</button>
+          <button class="btn-secondary" onclick="downloadPayload()">Download File</button>
+        </div>
+      </div>
+      <pre id="outputPre">Click "Generate Payload" to build your MDM/CCS test file...</pre>
+    </section>
+  </main>
+
+  <script>
+    const DESCRIPTIONS = {
+      clean: "Clean baseline load curve with realistic diurnal variation and valid status (501000).",
+      outage_4hr: "Simulates a 4-hour outage starting 2 hours after start time: first 2 hours dropped (missing intervals), next 2 hours zero-filled with condition code 401000.",
+      spike: "Injects an 8.5x consumption spike during afternoon peak to trigger High/Low VEE rules.",
+      negative: "Injects negative consumption values mid-day to trigger Negative Usage / Reverse Flow VEE checks.",
+      missing_intervals: "Randomly omits ~15% of intervals across the date range to test gap detection and estimation.",
+      stale_read: "Repeats an identical non-zero reading for 6 consecutive hours to trigger static/stuck meter rules."
+    };
+
+    let currentRaw = "";
+    let currentExt = "xml";
+
+    function updateDesc() {
+      const val = document.getElementById("anomaly").value;
+      document.getElementById("anomalyDesc").textContent = DESCRIPTIONS[val] || "";
+    }
+
+    function toggleSpi() {
+      const type = document.getElementById("meterType").value;
+      document.getElementById("spiGroup").style.opacity = type === "scalar" ? "0.4" : "1";
+      document.getElementById("spi").disabled = type === "scalar";
+    }
+
+    async function generatePayload() {
+      const payload = {
+        device_id: document.getElementById("deviceId").value,
+        mc_id: document.getElementById("mcId").value,
+        meter_type: document.getElementById("meterType").value,
+        spi: parseInt(document.getElementById("spi").value, 10),
+        uom: document.getElementById("uom").value,
+        tou: document.getElementById("tou").value,
+        start: document.getElementById("startDt").value + ":00",
+        end: document.getElementById("endDt").value + ":00",
+        anomaly: document.getElementById("anomaly").value,
+        format: document.getElementById("format").value,
+        seed: parseInt(document.getElementById("seed").value, 10) || 42
+      };
+
+      const res = await fetch("/api/generate", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload)
+      });
+      const data = await res.json();
+      if (data.error) {
+        document.getElementById("outputPre").textContent = "Error: " + data.error;
+        return;
+      }
+      currentRaw = data.content;
+      currentExt = payload.format;
+      document.getElementById("outputPre").textContent = currentRaw;
+      document.getElementById("metaBadge").textContent = `${data.intervalCount} intervals | ${payload.format.toUpperCase()}`;
+    }
+
+    function copyPayload() {
+      if (!currentRaw) return;
+      navigator.clipboard.writeText(currentRaw);
+      document.getElementById("metaBadge").textContent = "Copied!";
+    }
+
+    function downloadPayload() {
+      if (!currentRaw) return;
+      const blob = new Blob([currentRaw], { type: currentExt === "xml" ? "application/xml" : "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      const dev = document.getElementById("deviceId").value || "IMD";
+      const anom = document.getElementById("anomaly").value;
+      a.href = url;
+      a.download = `${dev}_${anom}.${currentExt}`;
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    updateDesc();
+    generatePayload();
+  </script>
+</body>
+</html>
